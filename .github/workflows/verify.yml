@@ -1,0 +1,56 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checksums:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify committed file checksums
+        run: |
+          set -euo pipefail
+          sha256sum -c data/checksums.sha256
+
+      - name: Verify logs carry the published hashes
+        run: |
+          set -euo pipefail
+          grep -q 4189f825b03c8dbb3256a8324645b22d3d72c7769d4e37a952ee46177d558a48 data/logs/monster_64k_b1.log
+          grep -q 3c745ac2 data/logs/monster_64k_b1.log
+          grep -q f1bcc93e data/logs/monster_64k_b1.log
+          grep -q 35.24 data/logs/monster_64k_sustained.log
+          grep -q cfadb54f8c953d8561f84d3995f4fd2b60bb77daeb76905810aaf2a3c5151190 data/logs/monster_32k_clean.log
+
+      - name: Validate machine-readable results
+        run: |
+          python3 - <<'PY'
+          import json
+
+          d = json.load(open("data/run_64k.json"))
+          assert d["frame"]["pixels"] == 2123366400
+          assert d["frame"]["primary_rays"] == 8493465600
+          assert d["output"]["png_bytes"] == 1079185868
+          assert d["output"]["png_sha256"].startswith("b295693d")
+          assert d["output"]["raw_sha256"].startswith("4189f825")
+          assert abs(d["series"]["median_gpu_s"] - 28.198) < 1e-9
+          assert abs(d["sustained"]["gpu_s"] - 35.239) < 1e-9
+          assert d["integrity"]["determinism"] == "PASS"
+          assert d["integrity"]["negative_control"] == "PASS"
+          assert abs(d["power"]["mrays_per_j_gpu"] - 33.96) < 1e-9
+          assert d["power"]["samples_used"] == d["power"]["samples_total"] == 139
+
+          r = json.load(open("data/run_32k.json"))
+          assert r["frame"]["pixels"] == 530841600
+          assert r["output"]["png_bytes"] == 306392801
+          assert r["output"]["png_sha256"].startswith("3a29917f")
+          assert r["output"]["raw_sha256"].startswith("cfadb54f")
+          assert abs(r["run"]["gpu_s"] - 6.9408) < 1e-9
+
+          print("run_64k.json and run_32k.json ok")
+          PY

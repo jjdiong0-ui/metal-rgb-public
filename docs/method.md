@@ -1,0 +1,207 @@
+# Method
+
+This document defines what the numbers mean, what they do not mean, and where the
+measurement boundaries are. If a number here and a number in a log disagree, the
+log wins.
+
+## Host
+
+| Item | Value |
+|---|---|
+| Machine | MacBook Air `Mac16,13` |
+| SoC | Apple M4 |
+| CPU | 10 cores: 4 performance + 6 efficiency |
+| GPU | 10 cores, integrated, Metal 4 |
+| Memory | 24 GB unified (`25,769,803,776` bytes) |
+| Cooling | Fanless |
+| Storage | Internal NVMe, APFS |
+| Discrete GPU | None |
+| OS | macOS 27.3, build `26C5047e` |
+
+CPU and GPU share the same physical memory. There is no PCIe transfer and no
+separate VRAM budget. That is why resident memory, not bandwidth alone, is the
+interesting constraint.
+
+## Configurations
+
+| Name | Frame | Band | maxIter | epsScale | SSAA | PNG threads |
+|---|---|---:|---:|---:|---:|---:|
+| 4K / 32K / 64K scaling | 3840×2160 … 61440×34560 | 256 | 28 | 0.25 | 4 | 8 |
+| 32K official | 30720×17280 | 240 | 20 | 0.35 | 4 | 8 |
+
+`band` is the strip height in pixels. It must divide the frame height; the 4K
+warmup uses 240 because 2160 is not divisible by 256.
+
+`SSAA 4` is a 2×2 rotated-grid pattern, so each pixel traces four primary rays.
+
+## Timing definitions
+
+| Field | Definition |
+|---|---|
+| **GPU render** | Sum of `MTLCommandBuffer.gpuEndTime − gpuStartTime` over all strips. |
+| **PNG encode** | Cumulative time in the consumer queue: SHA-256 update, crop extraction, and streaming PNG encode, across 8 worker threads. It overlaps GPU rendering. |
+| **End-to-end wall** | Time from the first strip dispatch to the final PNG close. Process startup and teardown are excluded. |
+| **Peak RSS** | `getrusage(RUSAGE_SELF).ru_maxrss`, sampled before the PNG file is hashed. |
+| **Mrays/s** | `width × height × SSAA / GPU seconds`. Primary rays only; shadow, AO, and reflection steps are excluded. |
+| **Raw/RSS** | Raw frame bytes divided by peak RSS. The conservation ratio. |
+
+The metadata also stores `peak_rss_after_png_sha_mb` (~1.23 GB at 64K). That
+figure is measured after the process loads the 1.08 GB PNG to hash it; it is not
+the render residency and is not used in any claim here.
+
+## Statistical policy
+
+The 64K timing series has three cold runs and one sustained measurement:
+
+| Figure | Definition | Value |
+|---|---|---:|
+| best | minimum of the three cold runs | 27.89 s |
+| median | median of the three cold runs | 28.20 s |
+| sustained | one measurement after 12 warmups | 35.24 s |
+
+These are three separate figures and are never combined. The sustained run is
+not part of the median. The power run (28.337 s) is a fourth, separate run and
+is not part of the timing series either.
+
+No median is quoted for a sample smaller than three unless the count is stated
+next to it. The battery cross-check has n=2 and is labelled as such.
+
+## Energy method
+
+`powermetrics --samplers gpu_power,cpu_power -i 200` starts about one second
+before the benchmark. The integration window is the benchmark metadata
+`timestamp_utc` plus `wall_s`; post-run samples are excluded by timestamp.
+
+GPU energy = mean GPU power over the window × GPU seconds. A wall-energy
+variant (mean power × wall seconds) is also stored.
+
+| Figure | AC run `p3_64k_r1` |
+|---|---:|
+| Power source | AC, battery 12% charging |
+| `lowpowermode` | 0 |
+| GPU seconds | 28.337 s |
+| Wall seconds | 28.766 s |
+| Mean GPU power | 8.826 W |
+| Median GPU power | 9.235 W |
+| GPU energy | 250.1 J |
+| Wall energy | 253.9 J |
+| Primary rays | 8,493,465,600 |
+| Efficiency | 33.96 Mrays/J |
+| Samples used | 139 / 139 |
+
+### Battery cross-check (not the AC series)
+
+Run 2026-12-16 05:20 +08 after a reboot, charger disconnected. Battery 42% →
+41%, discharging, `lowpowermode 0`. Two runs, same configuration.
+
+| Run | GPU s | wall s | Mrays/s | mean W | J | Mrays/J | samples |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `p3_64k_batt_1` | 28.132 | 28.265 | 301.9 | 8.406 | 236.5 | 35.92 | 135/151 |
+| `p3_64k_batt_2` | 28.287 | 28.390 | 300.3 | 8.795 | 248.8 | 34.14 | 135/151 |
+| median (n=2) | 28.210 | 28.328 | 301.1 | 8.600 | 242.6 | 35.03 | |
+
+GPU time is within 1% of the AC quiet-window runs. The apparent efficiency
+difference (35.0 vs 34.0 Mrays/J) is within the spread of two runs plus a
+package-level power estimate; it is **not** evidence that battery is more
+efficient. These runs are excluded from the AC headline.
+
+### Power caveats
+
+- `powermetrics` reports a **package-level estimate** of GPU power, not a
+  rail-level measurement. It is not comparable across devices or SoCs.
+- The power run is a single AC run. It is not a median and has no error bar.
+- A 28 s render is too short to characterise sustained power. The sustained
+  timing run has no power measurement; do not multiply one by the other.
+- CPU power is recorded for context only and is not part of the Mrays/J
+  numerator.
+
+## Controlled scaling
+
+Same parameters at every size (band 256, maxIter 28, epsScale 0.25, SSAA 4,
+8 threads). Two runs per size; the table shows the first.
+
+| Frame | Pixels | GPU | Mrays/s | Peak RSS |
+|---|---:|---:|---:|---:|
+| 3840 × 2160 | 8.3 MP | 0.214 s | 155.0 | 33 MB |
+| 7680 × 4320 | 33.2 MP | 0.655 s | 202.6 | 43 MB |
+| 15360 × 8640 | 132.7 MP | 2.191 s | 242.3 | 65 MB |
+| 30720 × 17280 | 530.8 MP | 7.817 s | 271.6 | 108 MB |
+| 61440 × 34560 | 2,123.4 MP | 28.369 s | 299.4 | 191 MB |
+
+4K → 64K is 256× the pixels for 132× the GPU time. Throughput rises from ~155
+to ~299 Mrays/s. This is measured throughput at each size, not a claim of linear
+scaling: short frames re-ramp GPU clocks, and per-band pipeline overhead is
+relatively larger.
+
+The 32K official configuration is lighter (maxIter 20, epsScale 0.35) and runs
+in 6.94 s GPU / 7.00 s wall / 305.9 Mrays/s with 124.7 MB peak RSS. It is not
+comparable to the rows above and is reported separately.
+
+## Streaming vs full-frame ablation (32K)
+
+The conservation claim is tested directly, not inferred. Same scene, same raw
+output, two pipelines:
+
+| Variant | GPU | Wall | Peak RSS | Raw/RSS | Raw SHA |
+|---|---:|---:|---:|---:|---|
+| stream, 8 threads | 7.886 s | 7.948 s | 107.6 MB | 20.2× | `cfadb54f…` |
+| full-frame, 8 threads | 7.827 s | 10.018 s | 2104 MB | 1.0× | `cfadb54f…` |
+| stream, 1 thread | 7.901 s | 8.483 s | 104.5 MB | 20.8× | `cfadb54f…` |
+| stream, fsync | 7.885 s | 7.971 s | 107.8 MB | 20.2× | `cfadb54f…` |
+
+Readings:
+
+1. Streaming and full-frame produce the same raw SHA at 32K. The memory
+   mechanism does not change the image.
+2. GPU time is the same (7.886 vs 7.827 s). The pipeline change does not change
+   compute; it changes residency by 20×.
+3. PNG threading moves wall time, not GPU time: 1T vs 8T is 8.483 vs 7.948 s
+   wall, with the same 7.9 s GPU.
+4. `fsync` added 15.2 ms at 32K and 12.6 ms at 64K. This is an observed close
+   cost, not a cold-cache durability bound. No J/byte claim is made.
+
+## Accuracy method
+
+The reference is a line-by-line double-precision C translation of the Metal
+kernel: same
+camera, 2×2 RGSS offsets, distance-estimator loop, normal/shadow/AO/reflection,
+floor, sky and star field, ACES tonemap, sRGB, vignette, and 8-bit
+quantization. All reference math is `double`; the GPU kernel is `float`.
+
+Comparison is on the final 8-bit sRGB image, which is what the renderer writes.
+PSNR is over all RGB samples. SSIM is on luminance with a **7×7 uniform
+window**, C1 = (0.01·255)², C2 = (0.03·255)², global mean. This is stated
+because it is not scikit-image's default Gaussian SSIM.
+
+| Frame | Primary rays | PSNR | SSIM | Mean abs | p99 | p99.9 | Max | Pixels > 8 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 320 × 180 | 0.23 M | 40.99 dB | 0.9834 | 0.115 | 1 | 31 | 145 | 0.339% |
+| 1920 × 1080 | 8.29 M | 41.51 dB | 0.9865 | 0.100 | 1 | 27 | 189 | 0.291% |
+| 3840 × 2160 | 33.18 M | 41.66 dB | 0.9932 | 0.088 | 1 | 22 | 214 | 0.251% |
+
+Negative controls:
+
+| CPU reference | PSNR vs GPU | SSIM |
+|---|---:|---:|
+| seed 1 instead of 0 | 35.42 dB | 0.9763 |
+| exposure 1.00 instead of 1.18 | 28.88 dB | 0.9759 |
+
+The metric is sensitive to a 5e-5 camera jitter and to a 15% exposure change, so
+~41 dB is not a threshold that passes everything.
+
+## Boundaries
+
+1. **One machine, one scene.** No cross-GPU, cross-vendor, or cross-scene
+   comparison is made. The 120 GB/s figure sometimes used in calibration is a
+   vendor wall, not a measured result.
+2. **Cold vs sustained.** 27.89 / 28.20 s are cold-series figures. 35.24 s is
+   the heat-soaked figure. They answer different questions.
+3. **Power is an estimate.** See the caveats above.
+4. **No perceptual metric.** PSNR and SSIM are reported; FLIP was not run.
+5. **Residency is the render footprint.** Hashing the published PNG afterwards
+   raises RSS to ~1.23 GB; that is not the renderer's working set.
+6. **Startup is excluded.** Wall time starts at the first strip dispatch.
+7. **Not interactive.** This is an offline renderer. No frame-rate claim is
+   made or implied.
+8. **The 32K official config differs** from the controlled scaling config. The
+   two are never mixed in one row or one ratio.

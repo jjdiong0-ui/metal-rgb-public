@@ -1,0 +1,12 @@
+================================================================================================
+SECLAB Metal RGB 32K MONSTER (standalone A/B) | GPU: Apple M4 | 32K UHD | 8-core PNG encode
+================================================================================================
+
+[32K] TRUE 32K UHD MONSTER (30720x17280 = 530,841,600 px = 64x 4K = 2.123 GB RAW | 2.123 BILLION RAYS!)
+    Working set            : [buffer split redacted] = 58.98 MB total (for 2,123 MB raw 32K frame!) | Peak RSS = 124.7 MB
+    Pure GPU Render Time   : 6.94 s (6940.8 ms) | 305.9 Million rays/sec
+    PNG encode (8 threads) : 2.13 s (2130.5 ms)
+    END-TO-END WALL TIME   : 7.00 s | 32K Lossless PNG Size = 306.39 MB (6.9:1 compression)
+    32K Full 2.12GB SHA256 : cfadb54f8c953d8561f84d3995f4fd2b60bb77daeb76905810aaf2a3c5151190
+    Mid-band Determinism   : PASS (BIT-EXACT) (aabd5c0fb06a1462...)
+    Mid-band 1-Bit Neg Ctrl: PASS (DIVERGED RED) (seed 0->1 => 6a16c81896d552f5...)

@@ -1,0 +1,12 @@
+================================================================================================
+SECLAB Metal RGB 64K MONSTER | GPU: Apple M4 | 64K UHD | 8-core PNG encode
+================================================================================================
+
+[64K] TRUE 64K UHD MONSTER (61440x34560 = 2,123,366,400 px = 256x 4K = 8.493 GB RAW | 8.493 BILLION RAYS!)
+    Working set            : [buffer split redacted] = 125.83 MB total (for 8,493 MB raw 64K frame!) | Peak RSS = 219.2 MB
+    Pure GPU Render Time   : 27.89 s (27890.6 ms) | 304.5 Million rays/sec
+    PNG encode (8 threads) : 8.31 s (8312.9 ms)
+    END-TO-END WALL TIME   : 28.03 s | 64K Lossless PNG Size = 1079.19 MB (7.9:1 compression)
+    64K Full 8.49GB SHA256 : 4189f825b03c8dbb3256a8324645b22d3d72c7769d4e37a952ee46177d558a48
+    Mid-band Determinism   : PASS (BIT-EXACT) (3c745ac2e9f4eb9c...)
+    Mid-band 1-Bit Neg Ctrl: PASS (DIVERGED RED) (seed 0->1 => f1bcc93e1cc1bc33...)
