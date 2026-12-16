@@ -78,18 +78,55 @@
   },
   "power": {
     "source": "AC",
-    "run_tag": "p3_64k_r1",
-    "gpu_s": 28.337,
-    "wall_s": 28.766,
-    "mean_gpu_w": 8.826,
-    "median_gpu_w": 9.235,
-    "gpu_j": 250.1,
-    "wall_j": 253.9,
-    "mrays_per_j_gpu": 33.96,
-    "samples_used": 139,
-    "samples_total": 139,
+    "n": 3,
+    "runs": [
+      {
+        "tag": "p3_64k_r1",
+        "gpu_s": 28.337,
+        "wall_s": 28.766,
+        "mean_gpu_w": 8.826,
+        "median_gpu_w": 9.235,
+        "gpu_j": 250.1,
+        "wall_j": 253.9,
+        "mrays_per_j_gpu": 33.96,
+        "samples_used": 139
+      },
+      {
+        "tag": "p3_64k_r2",
+        "gpu_s": 27.527,
+        "wall_s": 27.659,
+        "mean_gpu_w": 8.186,
+        "median_gpu_w": 8.219,
+        "gpu_j": 225.4,
+        "wall_j": 226.4,
+        "mrays_per_j_gpu": 37.69,
+        "samples_used": 130
+      },
+      {
+        "tag": "p3_64k_r3",
+        "gpu_s": 28.104,
+        "wall_s": 28.235,
+        "mean_gpu_w": 9.604,
+        "median_gpu_w": 9.723,
+        "gpu_j": 269.9,
+        "wall_j": 271.2,
+        "mrays_per_j_gpu": 31.47,
+        "samples_used": 136
+      }
+    ],
+    "median": {
+      "gpu_s": 28.104,
+      "wall_s": 28.235,
+      "mean_gpu_w": 8.826,
+      "gpu_j": 250.1,
+      "mrays_per_j_gpu": 33.96
+    },
+    "range": {
+      "gpu_j": [225.4, 269.9],
+      "mrays_per_j_gpu": [31.47, 37.69]
+    },
     "sample_interval_ms": 200,
-    "caveat": "powermetrics package-level GPU power estimate; single run; not part of the 27.89/28.20/35.24 timing series"
+    "caveat": "powermetrics package-level GPU power estimate; three separate runs; not the same session as the timing series; report median with range"
   },
   "battery_cross_check": {
     "n": 2,

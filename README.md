@@ -39,19 +39,19 @@ The same discipline holds at 32K: 2.12 GB raw through a 59 MB working set, 124.7
 
 ## Energy
 
-One AC-powered 64K run was sampled with `powermetrics` at 200 ms:
+Three AC-powered 64K runs were each sampled with `powermetrics` at 200 ms, same configuration, separate session from the timing series:
 
-| Metric | Value |
-|---|---:|
-| GPU seconds | 28.337 s |
-| Mean GPU power | 8.826 W |
-| GPU energy | **250.1 J** |
-| Primary-ray efficiency | **33.96 Mrays/J** |
-| Energy per primary ray | 29.4 nJ |
-| Energy per gigapixel | 117.8 J/Gpx |
-| Samples used | 139 / 139 |
+| Metric | Run 1 | Run 2 | Run 3 | Median |
+|---|---:|---:|---:|---:|
+| GPU seconds | 28.337 | 27.527 | 28.104 | **28.104** |
+| Mean GPU power | 8.826 W | 8.186 W | 9.604 W | **8.826 W** |
+| GPU energy | 250.1 J | 225.4 J | 269.9 J | **250.1 J** |
+| Primary-ray efficiency | 33.96 | 37.69 | 31.47 | **33.96 Mrays/J** |
+| Samples used | 139 | 130 | 136 | |
 
-A two-run battery cross-check measured 28.21 s / 8.600 W / 242.6 J / 35.03 Mrays/J. It is reported separately in the method and is **not** folded into the AC figure. The power number is a package-level estimate from `powermetrics`; it is meaningful for this machine and this run, not for ranking across devices.
+At the median: **29.4 nJ per primary ray**, **117.8 J/Gpx**. The run-to-run spread is real — 225.4–269.9 J, 31.47–37.69 Mrays/J (±12% around the median) — so the median and the range are quoted together. The power runs' GPU times (27.53–28.34 s) agree with the cold timing series (27.89–28.20 s) to within 1.4%.
+
+A two-run battery cross-check measured 28.21 s / 8.600 W / 242.6 J / 35.03 Mrays/J. It is reported separately in the method and is **not** folded into the AC figure. The power number is a package-level estimate from `powermetrics`; it is meaningful for this machine and these runs, not for ranking across devices.
 
 ## Speed, for the record
 

@@ -42,8 +42,9 @@ jobs:
           assert abs(d["sustained"]["gpu_s"] - 35.239) < 1e-9
           assert d["integrity"]["determinism"] == "PASS"
           assert d["integrity"]["negative_control"] == "PASS"
-          assert abs(d["power"]["mrays_per_j_gpu"] - 33.96) < 1e-9
-          assert d["power"]["samples_used"] == d["power"]["samples_total"] == 139
+          assert abs(d["power"]["median"]["mrays_per_j_gpu"] - 33.96) < 1e-9
+          assert d["power"]["n"] == 3
+          assert [r["samples_used"] for r in d["power"]["runs"]] == [139, 130, 136]
 
           r = json.load(open("data/run_32k.json"))
           assert r["frame"]["pixels"] == 530841600

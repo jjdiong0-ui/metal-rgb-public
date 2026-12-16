@@ -60,8 +60,8 @@ The 64K timing series has three cold runs and one sustained measurement:
 | sustained | one measurement after 12 warmups | 35.24 s |
 
 These are three separate figures and are never combined. The sustained run is
-not part of the median. The power run (28.337 s) is a fourth, separate run and
-is not part of the timing series either.
+not part of the median. The power series (three runs, r1–r3) is a separate
+session and is not part of the timing series either.
 
 No median is quoted for a sample smaller than three unless the count is stated
 next to it. The battery cross-check has n=2 and is labelled as such.
@@ -75,19 +75,26 @@ before the benchmark. The integration window is the benchmark metadata
 GPU energy = mean GPU power over the window × GPU seconds. A wall-energy
 variant (mean power × wall seconds) is also stored.
 
-| Figure | AC run `p3_64k_r1` |
-|---|---:|
-| Power source | AC, battery 12% charging |
-| `lowpowermode` | 0 |
-| GPU seconds | 28.337 s |
-| Wall seconds | 28.766 s |
-| Mean GPU power | 8.826 W |
-| Median GPU power | 9.235 W |
-| GPU energy | 250.1 J |
-| Wall energy | 253.9 J |
-| Primary rays | 8,493,465,600 |
-| Efficiency | 33.96 Mrays/J |
-| Samples used | 139 / 139 |
+| Figure | r1 | r2 | r3 | Median |
+|---|---:|---:|---:|---:|
+| Power source | AC | AC | AC | |
+| Battery | 12% charging | 42% charging | 42% charging | |
+| `lowpowermode` | 0 | 0 | 0 | |
+| Load1 before | 2.35 | 1.56 | 1.18 | |
+| GPU seconds | 28.337 | 27.527 | 28.104 | **28.104** |
+| Wall seconds | 28.766 | 27.659 | 28.235 | **28.235** |
+| Mean GPU power | 8.826 W | 8.186 W | 9.604 W | **8.826 W** |
+| Median GPU power | 9.235 W | 8.219 W | 9.723 W | **9.235 W** |
+| GPU energy | 250.1 J | 225.4 J | 269.9 J | **250.1 J** |
+| Wall energy | 253.9 J | 226.4 J | 271.2 J | **253.9 J** |
+| Primary rays | 8,493,465,600 | same | same | |
+| Efficiency | 33.96 | 37.69 | 31.47 | **33.96 Mrays/J** |
+| Samples used | 139 | 130 | 136 | |
+
+r1 ran 03:56 +08; r2/r3 ran 20:05 +08 after the charger was connected. The
+single-run spread is ±12% around the median (225.4–269.9 J, 31.47–37.69 Mrays/J),
+so the median is always quoted with the range. The power runs' GPU times agree
+with the cold timing series to within 1.4%.
 
 ### Battery cross-check (not the AC series)
 
@@ -109,7 +116,8 @@ efficient. These runs are excluded from the AC headline.
 
 - `powermetrics` reports a **package-level estimate** of GPU power, not a
   rail-level measurement. It is not comparable across devices or SoCs.
-- The power run is a single AC run. It is not a median and has no error bar.
+- The AC power series has three runs. The median is reported with the range;
+  a single run is not treated as an error-bar-free number.
 - A 28 s render is too short to characterise sustained power. The sustained
   timing run has no power measurement; do not multiply one by the other.
 - CPU power is recorded for context only and is not part of the Mrays/J
