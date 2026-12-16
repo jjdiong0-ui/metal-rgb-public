@@ -145,10 +145,12 @@ The 32K official configuration is lighter (maxIter 20, epsScale 0.35) and runs
 in 6.94 s GPU / 7.00 s wall / 305.9 Mrays/s with 124.7 MB peak RSS. It is not
 comparable to the rows above and is reported separately.
 
-## Streaming vs full-frame ablation (32K)
+## Streaming vs full-frame ablation
 
 The conservation claim is tested directly, not inferred. Same scene, same raw
-output, two pipelines:
+output, two pipelines.
+
+### 32K
 
 | Variant | GPU | Wall | Peak RSS | Raw/RSS | Raw SHA |
 |---|---:|---:|---:|---:|---|
@@ -157,12 +159,26 @@ output, two pipelines:
 | stream, 1 thread | 7.901 s | 8.483 s | 104.5 MB | 20.8× | `cfadb54f…` |
 | stream, fsync | 7.885 s | 7.971 s | 107.8 MB | 20.2× | `cfadb54f…` |
 
+### 64K
+
+| Variant | GPU | Wall | Encode | Tail | Peak RSS | Raw/RSS |
+|---|---:|---:|---:|---:|---:|---:|
+| stream, 8 threads | 27.891 s | 28.03 s | hidden | ~0.1 s | 219.2 MB | 38.7× |
+| full-frame, 8 threads | 28.253 s | 41.417 s | 7.667 s serial | 13.164 s | 6776.6 MB | 1.25× |
+
+Both 64K variants produce the same raw SHA (`4189f825…`) and the same PNG SHA
+(`b295693d…`), with determinism and negative control PASS. The full-frame
+buffer is 8.49 GB; peak RSS was 6.78 GB, 1.25× less than the raw frame and
+31× the streaming run's RSS. GPU time is within 1.3%; wall time is +48%
+because the PNG encode can no longer hide behind the GPU.
+
 Readings:
 
-1. Streaming and full-frame produce the same raw SHA at 32K. The memory
-   mechanism does not change the image.
-2. GPU time is the same (7.886 vs 7.827 s). The pipeline change does not change
-   compute; it changes residency by 20×.
+1. Streaming and full-frame produce the same raw SHA at 32K and 64K. The
+   memory mechanism does not change the image.
+2. GPU time is the same (32K: 7.886 vs 7.827 s; 64K: 27.891 vs 28.253 s). The
+   pipeline change does not change compute; it changes residency by 20× at
+   32K and ~31× at 64K.
 3. PNG threading moves wall time, not GPU time: 1T vs 8T is 8.483 vs 7.948 s
    wall, with the same 7.9 s GPU.
 4. `fsync` added 15.2 ms at 32K and 12.6 ms at 64K. This is an observed close

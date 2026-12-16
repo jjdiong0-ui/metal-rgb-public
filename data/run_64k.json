@@ -142,6 +142,19 @@
     "ssim": 0.9932,
     "reference": "double-precision C translation of the same pipeline"
   },
+  "full_frame_ablation": {
+    "mode": "full",
+    "gpu_s": 28.253,
+    "wall_s": 41.417,
+    "encode_s": 7.667,
+    "tail_s": 13.164,
+    "peak_rss_mb": 6776.6,
+    "raw_over_rss": 1.25,
+    "stream_peak_rss_mb": 219.2,
+    "same_raw_sha256": true,
+    "same_png_sha256": true,
+    "note": "8.49 GB full-frame buffer; peak RSS is not 1.0x raw because ru_maxrss does not count the whole shared buffer; streaming is 31x smaller; wall +48% because encode is serial"
+  },
   "logs": [
     "data/logs/monster_64k_b1.log",
     "data/logs/monster_64k_b2.log",

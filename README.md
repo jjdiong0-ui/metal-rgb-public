@@ -35,6 +35,8 @@ This is the part worth arguing about. Two budgets are held at once:
 
 A naive implementation allocates the frame, renders into it, then encodes. On a 24 GB machine that is the approach most likely to page — and the page file is the one resource you cannot stream around. Here the frame exists only as a stream of strips: render, hash, crop, compress, discard. The output is never fully materialised in host memory.
 
+Measured control on the same 64K frame: the full-frame pipeline needed 6.78 GB peak RSS and 41.4 s wall for the same PNG bytes; streaming needed 219 MB and 28.0 s, with identical raw and PNG hashes.
+
 The same discipline holds at 32K: 2.12 GB raw through a 59 MB working set, 124.7 MB peak RSS, 17.0× less than the frame.
 
 ## Energy
