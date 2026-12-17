@@ -76,7 +76,7 @@ Under sustained load the frame slows down, and the report says so:
 | Cold 64K | 28.0 s | ~301 |
 | After 12 warmups (measured) | **35.24 s** | **241.0** |
 
-That is −21% throughput once the fanless chassis is heat-soaked. The 35.24 s figure is the sustained number; it is never mixed with the 27.89 / 28.20 s cold series.
+That is −21% throughput once the fanless chassis is heat-soaked. The 35.24 s figure is the sustained number; it is never mixed with the 27.89 / 28.20 s cold series. The other unfavourable numbers — the slow cold run, the ±12% power spread, the full-frame memory cost, and the FP32 residual — are collected in [docs/hard-truths.md](docs/hard-truths.md).
 
 This is an offline procedural renderer, not a game engine: one static frame, zero triangles, zero textures, zero BVH. It does not produce frames at interactive rates, and nothing here should be read as a real-time rendering claim.
 

@@ -25,6 +25,8 @@ jobs:
           grep -q 3c745ac2 data/logs/monster_64k_b1.log
           grep -q f1bcc93e data/logs/monster_64k_b1.log
           grep -q 35.24 data/logs/monster_64k_sustained.log
+          grep -q 32.99 data/logs/monster_64k_b3.log
+          grep -q 32.99 docs/hard-truths.md
           grep -q cfadb54f8c953d8561f84d3995f4fd2b60bb77daeb76905810aaf2a3c5151190 data/logs/monster_32k_clean.log
 
       - name: Validate machine-readable results
