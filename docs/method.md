@@ -213,6 +213,22 @@ Negative controls:
 The metric is sensitive to a 5e-5 camera jitter and to a 15% exposure change, so
 ~41 dB is not a threshold that passes everything.
 
+LDR-FLIP was added with NVIDIA `flip-evaluator` 1.7 (standalone C++/nanobind
+wheel, no torch or scikit-image dependency). The double-precision reference
+raw buffers were written losslessly to 8-bit PNG and compared to the delivered
+GPU PNG at the default 67 pixels/degree (0.7 m viewing distance, 0.7 m wide 4K
+display). Lower is better.
+
+| Frame | FLIP mean | Weighted median |
+|---|---:|---:|
+| 320 × 180 | 0.004699 | 0.047705 |
+| 1920 × 1080 | 0.003593 | 0.058059 |
+| 3840 × 2160 | 0.002762 | 0.051350 |
+
+FLIP negative controls at 320 × 180: seed 1 → 0.014088 (3.0×), exposure 1.00 →
+0.181594 (38.7×), seed-0 repeat → 0.000000. The ppd setting is a viewing
+condition, not a renderer property; changing it changes the number.
+
 ## Boundaries
 
 1. **One machine, one scene.** No cross-GPU, cross-vendor, or cross-scene
@@ -221,7 +237,8 @@ The metric is sensitive to a 5e-5 camera jitter and to a 15% exposure change, so
 2. **Cold vs sustained.** 27.89 / 28.20 s are cold-series figures. 35.24 s is
    the heat-soaked figure. They answer different questions.
 3. **Power is an estimate.** See the caveats above.
-4. **No perceptual metric.** PSNR and SSIM are reported; FLIP was not run.
+4. **FLIP is on the delivered 8-bit image.** LDR-FLIP at 67 ppd complements
+   PSNR/SSIM; it is not a raw-HDR or cross-display claim.
 5. **Residency is the render footprint.** Hashing the published PNG afterwards
    raises RSS to ~1.23 GB; that is not the renderer's working set.
 6. **Startup is excluded.** Wall time starts at the first strip dispatch.

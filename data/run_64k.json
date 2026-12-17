@@ -140,6 +140,14 @@
   "accuracy_4k": {
     "psnr_db": 41.66,
     "ssim": 0.9932,
+    "flip_ldr_mean": 0.002762,
+    "flip_ldr_weighted_median": 0.051350,
+    "flip_tool": "NVIDIA flip-evaluator 1.7, LDR, 67 ppd",
+    "flip_negative_controls": {
+      "seed_1_mean": 0.014088,
+      "exposure_1_00_mean": 0.181594,
+      "seed_0_repeat_mean": 0.0
+    },
     "reference": "double-precision C translation of the same pipeline"
   },
   "full_frame_ablation": {

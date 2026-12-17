@@ -45,6 +45,11 @@ jobs:
           assert abs(d["power"]["median"]["mrays_per_j_gpu"] - 33.96) < 1e-9
           assert d["power"]["n"] == 3
           assert [r["samples_used"] for r in d["power"]["runs"]] == [139, 130, 136]
+          a = d["accuracy_4k"]
+          assert abs(a["flip_ldr_mean"] - 0.002762) < 1e-9
+          assert abs(a["flip_ldr_weighted_median"] - 0.051350) < 1e-9
+          assert abs(a["flip_negative_controls"]["seed_1_mean"] - 0.014088) < 1e-9
+          assert abs(a["flip_negative_controls"]["exposure_1_00_mean"] - 0.181594) < 1e-9
 
           r = json.load(open("data/run_32k.json"))
           assert r["frame"]["pixels"] == 530841600

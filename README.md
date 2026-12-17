@@ -84,13 +84,13 @@ This is an offline procedural renderer, not a game engine: one static frame, zer
 
 The GPU kernel is FP32; the reference is a line-by-line double-precision C translation of the same pipeline. Compared on the final 8-bit sRGB image:
 
-| Frame | PSNR | SSIM |
-|---|---:|---:|
-| 320 × 180 | 40.99 dB | 0.9834 |
-| 1,920 × 1,080 | 41.51 dB | 0.9865 |
-| 3,840 × 2,160 | **41.66 dB** | **0.9932** |
+| Frame | PSNR | SSIM | LDR-FLIP mean |
+|---|---:|---:|---:|
+| 320 × 180 | 40.99 dB | 0.9834 | 0.004699 |
+| 1,920 × 1,080 | 41.51 dB | 0.9865 | 0.003593 |
+| 3,840 × 2,160 | **41.66 dB** | **0.9932** | **0.002762** |
 
-99% of RGB samples differ by at most 1; the residual is edge-concentrated geometry flips. Negative controls move the metric: a one-bit seed flip gives 35.42 dB, and a 15% exposure change gives 28.88 dB. A check that cannot fail is not a check.
+99% of RGB samples differ by at most 1; the residual is edge-concentrated geometry flips. Negative controls move the metrics: a one-bit seed flip gives 35.42 dB / FLIP 0.014088, and a 15% exposure change gives 28.88 dB / FLIP 0.181594. FLIP is NVIDIA `flip-evaluator` 1.7, LDR mode at 67 ppd, on the delivered 8-bit sRGB image; lower is better. A check that cannot fail is not a check.
 
 ## Integrity
 
