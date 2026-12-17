@@ -57,6 +57,10 @@ jobs:
           assert r["output"]["png_sha256"].startswith("3a29917f")
           assert r["output"]["raw_sha256"].startswith("cfadb54f")
           assert abs(r["run"]["gpu_s"] - 6.9408) < 1e-9
+          f = r["fsync_cold_bound"]
+          assert f["n"] == 3
+          assert f["fsync_ms_runs"] == [13.656, 13.917, 20.548]
+          assert abs(f["fsync_ms_median"] - 13.917) < 1e-9
 
           print("run_64k.json and run_32k.json ok")
           PY

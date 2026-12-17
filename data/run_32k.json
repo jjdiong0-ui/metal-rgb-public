@@ -44,6 +44,14 @@
     "negative_control": "PASS",
     "negative_control_hash_prefix": "6a16c81896d552f5"
   },
+  "fsync_cold_bound": {
+    "n": 3,
+    "method": "/usr/sbin/purge before each 32K stream run with --fsync",
+    "fsync_ms_runs": [13.656, 13.917, 20.548],
+    "fsync_ms_median": 13.917,
+    "fsync_ms_range": [13.656, 20.548],
+    "note": "cold page cache at file close; not a NAND endurance bound, not cross-device comparable"
+  },
   "note": "lighter official 32K configuration; not comparable to the maxIter 28 / epsScale 0.25 scaling series",
   "log": "data/logs/monster_32k_clean.log"
 }

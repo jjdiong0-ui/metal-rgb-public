@@ -181,8 +181,13 @@ Readings:
    32K and ~31× at 64K.
 3. PNG threading moves wall time, not GPU time: 1T vs 8T is 8.483 vs 7.948 s
    wall, with the same 7.9 s GPU.
-4. `fsync` added 15.2 ms at 32K and 12.6 ms at 64K. This is an observed close
-   cost, not a cold-cache durability bound. No J/byte claim is made.
+4. `fsync` added 15.2 ms at 32K and 12.6 ms at 64K in the warm-cache ablations.
+   A later cold-cache control ran `/usr/sbin/purge` before each of three 32K
+   `--fsync` renders: close cost 13.656 / 13.917 / 20.548 ms,
+   **median 13.917 ms, range 13.7–20.5 ms**, with the canonical raw/PNG hashes
+   and det/neg PASS in all three. The close cost is of the same order warm or
+   cold. These are single-machine file-close observations, not NAND endurance
+   bounds or cross-device comparisons. No J/byte claim is made.
 
 ## Accuracy method
 
