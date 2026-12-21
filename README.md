@@ -16,6 +16,10 @@
 
 <sub>Downscaled from the 61,440 × 34,560 master. The full-resolution PNG is a release asset, not a repository file.</sub>
 
+[![Play the p3 64K zoom demo (36 s, 1080p60, silent)](previews/p3_64k_demo_poster.jpg)](previews/p3_64k_demo_1080p60.mp4)
+
+<sub>36 s silent zoom/pan demo of the 64K still, 1080p60 H.264. It is a viewer demo of the rendered image, not a real-time render capture.</sub>
+
 ---
 
 ## The claim
@@ -124,6 +128,8 @@ The full method, including the statistical policy and every measurement boundary
 | 32K PNG (30,720 × 17,280) | 306,392,801 B | release asset |
 | 1080p preview | 499 KB | [previews/overview_1920.jpg](previews/overview_1920.jpg) |
 | Native 1:1 crop (1024²) | 719 KB | [previews/detail_1to1_1024.jpg](previews/detail_1to1_1024.jpg) |
+| p3 64K zoom demo (1080p60, silent) | 42 MB | [previews/p3_64k_demo_1080p60.mp4](previews/p3_64k_demo_1080p60.mp4) |
+| Demo poster frame | 354 KB | [previews/p3_64k_demo_poster.jpg](previews/p3_64k_demo_poster.jpg) |
 | Verbatim run logs | 5 files | [data/logs](data/logs) |
 | Machine-readable results | 2 files | [data/run_64k.json](data/run_64k.json), [data/run_32k.json](data/run_32k.json) |
 | SHA-256 manifest | — | [data/checksums.sha256](data/checksums.sha256) |
