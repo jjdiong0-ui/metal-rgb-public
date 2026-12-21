@@ -26,11 +26,12 @@ interesting constraint.
 
 | Name | Frame | Band | maxIter | epsScale | SSAA | PNG threads |
 |---|---|---:|---:|---:|---:|---:|
-| 4K / 32K / 64K scaling | 3840×2160 … 61440×34560 | 256 | 28 | 0.25 | 4 | 8 |
+| 4K / 32K / 64K scaling | 3840×2160 … 61440×34560 | divides height (240 for 4K–32K, 256 for 64K) | 28 | 0.25 | 4 | 8 |
 | 32K official | 30720×17280 | 240 | 20 | 0.35 | 4 | 8 |
 
-`band` is the strip height in pixels. It must divide the frame height; the 4K
-warmup uses 240 because 2160 is not divisible by 256.
+`band` is the strip height in pixels and is chosen per frame so it divides the
+frame height: the 64K scaling row uses 256, while the 4K–32K rows use 240 (2160,
+4320, 8640, and 17280 are divisible by 240). The other settings are identical.
 
 `SSAA 4` is a 2×2 rotated-grid pattern, so each pixel traces four primary rays.
 
@@ -85,16 +86,19 @@ variant (mean power × wall seconds) is also stored.
 | Wall seconds | 28.766 | 27.659 | 28.235 | **28.235** |
 | Mean GPU power | 8.826 W | 8.186 W | 9.604 W | **8.826 W** |
 | Median GPU power | 9.235 W | 8.219 W | 9.723 W | **9.235 W** |
-| GPU energy | 250.1 J | 225.4 J | 269.9 J | **250.1 J** |
+| GPU energy | 250.1 J | 225.3 J | 269.9 J | **250.1 J** |
 | Wall energy | 253.9 J | 226.4 J | 271.2 J | **253.9 J** |
 | Primary rays | 8,493,465,600 | same | same | |
 | Efficiency | 33.96 | 37.69 | 31.47 | **33.96 Mrays/J** |
 | Samples used | 139 | 130 | 136 | |
 
 r1 ran 03:56 +08; r2/r3 ran 20:05 +08 after the charger was connected. The
-single-run spread is ±12% around the median (225.4–269.9 J, 31.47–37.69 Mrays/J),
-so the median is always quoted with the range. The power runs' GPU times agree
-with the cold timing series to within 1.4%.
+single-run spread is −10%/+8% around the median for GPU energy (225.3–269.9 J)
+and −7%/+11% for efficiency (31.47–37.69 Mrays/J), so the median is always
+quoted with the range. The power runs' GPU times (27.527–28.337 s; median
+28.104 s) are a separate session from the cold timing series (27.891, 28.198,
+32.992 s; median 28.198 s): the medians differ by 0.3%, and the widest
+individual difference is 2.4%.
 
 ### Battery cross-check (not the AC series)
 
@@ -125,8 +129,9 @@ efficient. These runs are excluded from the AC headline.
 
 ## Controlled scaling
 
-Same parameters at every size (band 256, maxIter 28, epsScale 0.25, SSAA 4,
-8 threads). Two runs per size; the table shows the first.
+Same parameters at every size except band height, which is chosen to divide
+the frame height (240 for 4K–32K, 256 for 64K; maxIter 28, epsScale 0.25,
+SSAA 4, 8 threads). Two runs per size; the table shows the first.
 
 | Frame | Pixels | GPU | Mrays/s | Peak RSS |
 |---|---:|---:|---:|---:|
@@ -141,6 +146,12 @@ to ~299 Mrays/s. This is measured throughput at each size, not a claim of linear
 scaling: short frames re-ramp GPU clocks, and per-band pipeline overhead is
 relatively larger.
 
+The 64K row here is one run from the controlled-scaling series, not part of the
+cold timing series median (28.198 s GPU / 219.2 MB peak RSS). Its peak RSS
+(191 MB) is lower than the 219.2 MB headline-series RSS even though the stated
+config is the same; the repository has no per-run scaling logs that explain the
+difference, so both figures are reported separately and are not averaged together.
+
 The 32K official configuration is lighter (maxIter 20, epsScale 0.35) and runs
 in 6.94 s GPU / 7.00 s wall / 305.9 Mrays/s with 124.7 MB peak RSS. It is not
 comparable to the rows above and is reported separately.
@@ -154,10 +165,10 @@ output, two pipelines.
 
 | Variant | GPU | Wall | Peak RSS | Raw/RSS | Raw SHA |
 |---|---:|---:|---:|---:|---|
-| stream, 8 threads | 7.886 s | 7.948 s | 107.6 MB | 20.2× | `cfadb54f…` |
+| stream, 8 threads | 7.886 s | 7.948 s | 107.6 MB | 19.7× | `cfadb54f…` |
 | full-frame, 8 threads | 7.827 s | 10.018 s | 2104 MB | 1.0× | `cfadb54f…` |
-| stream, 1 thread | 7.901 s | 8.483 s | 104.5 MB | 20.8× | `cfadb54f…` |
-| stream, fsync | 7.885 s | 7.971 s | 107.8 MB | 20.2× | `cfadb54f…` |
+| stream, 1 thread | 7.901 s | 8.483 s | 104.5 MB | 20.3× | `cfadb54f…` |
+| stream, fsync | 7.885 s | 7.971 s | 107.8 MB | 19.7× | `cfadb54f…` |
 
 ### 64K
 

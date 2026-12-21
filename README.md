@@ -47,11 +47,11 @@ Three AC-powered 64K runs were each sampled with `powermetrics` at 200 ms, same 
 |---|---:|---:|---:|---:|
 | GPU seconds | 28.337 | 27.527 | 28.104 | **28.104** |
 | Mean GPU power | 8.826 W | 8.186 W | 9.604 W | **8.826 W** |
-| GPU energy | 250.1 J | 225.4 J | 269.9 J | **250.1 J** |
+| GPU energy | 250.1 J | 225.3 J | 269.9 J | **250.1 J** |
 | Primary-ray efficiency | 33.96 | 37.69 | 31.47 | **33.96 Mrays/J** |
 | Samples used | 139 | 130 | 136 | |
 
-At the median: **29.4 nJ per primary ray**, **117.8 J/Gpx**. The run-to-run spread is real — 225.4–269.9 J, 31.47–37.69 Mrays/J (±12% around the median) — so the median and the range are quoted together. The power runs' GPU times (27.53–28.34 s) agree with the cold timing series (27.89–28.20 s) to within 1.4%.
+At the median: **29.4 nJ per primary ray**, **117.8 J/Gpx**. The run-to-run spread is real — 225.3–269.9 J (−10%/+8% around the 250.1 J median) and 31.47–37.69 Mrays/J (−7%/+11% around the 33.96 Mrays/J median) — so the median and the range are quoted together. The power runs' GPU times (27.527–28.337 s; median 28.104 s) come from a separate session and are not part of the cold timing series (27.891, 28.198, 32.992 s; median 28.198 s): the two medians differ by 0.3%, and the widest individual difference is 2.4%.
 
 A two-run battery cross-check measured 28.21 s / 8.600 W / 242.6 J / 35.03 Mrays/J. It is reported separately in the method and is **not** folded into the AC figure. The power number is a package-level estimate from `powermetrics`; it is meaningful for this machine and these runs, not for ranking across devices.
 
@@ -73,10 +73,10 @@ Under sustained load the frame slows down, and the report says so:
 
 | Point | GPU | Mrays/s |
 |---|---:|---:|
-| Cold 64K | 28.0 s | ~301 |
+| Cold 64K median | 28.20 s | ~301 |
 | After 12 warmups (measured) | **35.24 s** | **241.0** |
 
-That is −21% throughput once the fanless chassis is heat-soaked. The 35.24 s figure is the sustained number; it is never mixed with the 27.89 / 28.20 s cold series. The other unfavourable numbers — the slow cold run, the ±12% power spread, the full-frame memory cost, and the FP32 residual — are collected in [docs/hard-truths.md](docs/hard-truths.md).
+That is −20% throughput and +25% wall time once the fanless chassis is heat-soaked. The 35.24 s figure is the sustained number; it is never mixed with the 27.89 / 28.20 s cold series. The other unfavourable numbers — the slow cold run, the −10%/+8% energy spread (and −7%/+11% efficiency spread), the full-frame memory cost, and the FP32 residual — are collected in [docs/hard-truths.md](docs/hard-truths.md).
 
 This is an offline procedural renderer, not a game engine: one static frame, zero triangles, zero textures, zero BVH. It does not produce frames at interactive rates, and nothing here should be read as a real-time rendering claim.
 
@@ -99,11 +99,11 @@ The harness does not only hash the output. After the main pass it re-renders one
 | Check | 64K | 32K |
 |---|---|---|
 | Raw-frame SHA-256 | `4189f825…558a48` | `cfadb54f…c5151190` |
-| PNG SHA-256 | `b295693d…71c324` | `3a29917f…a2cfc5c` |
+| PNG SHA-256 | `b295693d5a11b0242537f3bba76453d18fced3e323863c52098ac96aca71c324` | `3a29917f961530e379108e929ea869ef819567a8375590ad7b68f4f92a2cfc5c` |
 | Strip re-render | PASS — bit-exact (`3c745ac2…`) | PASS — bit-exact (`aabd5c0f…`) |
 | 1-bit seed flip | PASS — diverged (`f1bcc93e…`) | PASS — diverged (`6a16c818…`) |
 
-Every run in the published series — three cold runs, twelve warmups, two sustained measurements — produced the same raw hash and the same determinism / negative-control prefixes. Power state, background load, and `fsync` did not change the output bytes.
+All four committed timing logs (three cold runs and the one sustained run) record the same raw-frame SHA-256 and the same determinism / negative-control prefixes. Warmup, power, ablation, and scaling runs have summary data in the JSON, but their per-run logs are not committed, so no hash-identity claim is made for them.
 
 ## How it was measured
 
@@ -114,7 +114,7 @@ Every run in the published series — three cold runs, twelve warmups, two susta
 - **Peak RSS:** `getrusage(RUSAGE_SELF).ru_maxrss`, sampled before the PNG file is hashed.
 - **Energy:** `powermetrics --samplers gpu_power,cpu_power -i 200`; integration window is the run's `timestamp_utc` plus `wall_s`; GPU energy = mean GPU power × GPU seconds.
 
-The full method, including the statistical policy and every measurement boundary, is in [docs/method.md](docs/method.md). The logs in [data/logs](data/logs) are verbatim except one marked redaction — the per-buffer split of the streaming ring — and no measured number was changed. If a number in this README and a number in a log disagree, the log wins.
+The full method, including the statistical policy and every measurement boundary, is in [docs/method.md](docs/method.md). The committed logs in [data/logs](data/logs) cover the 64K cold/sustained timing series and the 32K official run; the scaling, power, ablation, fsync, and accuracy tables are summaries in `docs/method.md` and `data/run_*.json`, not per-run logs. The logs are verbatim except one marked redaction — the per-buffer split of the streaming ring — and no measured number was changed. If a number in this README and a number in a log disagree, the log wins.
 
 ## Artifacts
 

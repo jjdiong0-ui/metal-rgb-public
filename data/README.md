@@ -9,7 +9,7 @@
 | `logs/monster_32k_clean.log` | Verbatim log, 32K official configuration — 6.94 s GPU. |
 | `run_64k.json` | Machine-readable 64K series, power run, and accuracy summary. |
 | `run_32k.json` | Machine-readable 32K run. |
-| `checksums.sha256` | SHA-256 for the committed files: previews, logs, JSON, docs, license. |
+| `checksums.sha256` | SHA-256 for every tracked file except the manifest itself (previews, logs, JSON, docs, workflow, license). |
 
 If a JSON file and a log disagree, the log wins. No measured value in a log
 was edited, rounded, or removed; one implementation token is marked as
@@ -21,7 +21,7 @@ From the repository root:
 
 ```bash
 shasum -a 256 -c data/checksums.sha256        # macOS
-sha256sum -c data/checksums.sha256            # Linux
+sha256sum --strict -c data/checksums.sha256   # Linux
 ```
 
 The two full-resolution PNGs are release assets, not committed to the

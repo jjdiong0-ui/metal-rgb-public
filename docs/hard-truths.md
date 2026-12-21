@@ -12,17 +12,18 @@ Three cold 64K runs were 27.89 s, 28.20 s and 32.99 s GPU in the verbatim logs
 27.891 s best** from the machine-readable metadata. The slow run is not hidden:
 `data/logs/monster_64k_b3.log` records it as 32.99 s / 257.4 Mrays/s.
 
-## 2. Sustained load is 21% slower
+## 2. Sustained load is 20% slower
 
-After twelve warmups the same frame takes **35.239 s** GPU (**241.0 Mrays/s**)
-instead of ~28 s / ~301 Mrays/s. The chassis is fanless. There is no
+After twelve warmups the same frame takes **35.239 s** GPU (**241.0 Mrays/s**, +25% wall)
+instead of the 28.198 s median / 301.2 Mrays/s cold figure (−20% throughput). The chassis is fanless. There is no
 thermal-soak median for the energy series; the three power runs are short and
 cold-ish, so Mrays/J must not be extrapolated to minutes of continuous work.
 
-## 3. Energy has a ±12% single-run spread
+## 3. Energy has a −10%/+8% single-run spread (−7%/+11% efficiency)
 
-The AC power series spans **225.4–269.9 J** and **31.47–37.69 Mrays/J**. The
-headline 33.96 Mrays/J is the median of three runs, not a single-run guarantee.
+The AC power series spans **225.3–269.9 J** (−10%/+8% around the 250.1 J median)
+and **31.47–37.69 Mrays/J** (−7%/+11% around the median). The headline
+33.96 Mrays/J is the median of three runs, not a single-run guarantee.
 `powermetrics` GPU power is a **package-level estimate**; it is valid for
 same-machine, same-method runs and not for ranking devices. The battery
 cross-check (35.03 Mrays/J) is reported separately and is not evidence that
@@ -31,7 +32,7 @@ battery operation is more efficient.
 ## 4. The memory win is a software mechanism, not free
 
 The naive full-frame control produced the **same PNG bytes** but needed
-**6.78 GB peak RSS** and **41.417 s wall** versus 219 MB and ~28 s for streaming.
+**6.78 GB peak RSS** and **41.417 s wall** versus 219.2 MB and 28.20 s median for streaming.
 Streaming wins by hiding encode behind the GPU; when the frame is fully
 materialised, encode becomes serial and wall time rises 48%. The 8.49 GB raw
 buffer is never allocated — but the PNG still has to be written somewhere.

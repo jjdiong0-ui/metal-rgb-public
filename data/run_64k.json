@@ -74,7 +74,7 @@
     "determinism_hash_prefix": "3c745ac2e9f4eb9c",
     "negative_control": "PASS",
     "negative_control_hash_prefix": "f1bcc93e1cc1bc33",
-    "note": "same raw hash and same control prefixes across 3 cold runs, 12 warmups, and 2 sustained measurements"
+    "note": "same raw hash and same control prefixes in the three committed cold logs and the one committed sustained log; warmup and power logs are not committed"
   },
   "power": {
     "source": "AC",
@@ -97,7 +97,7 @@
         "wall_s": 27.659,
         "mean_gpu_w": 8.186,
         "median_gpu_w": 8.219,
-        "gpu_j": 225.4,
+        "gpu_j": 225.3,
         "wall_j": 226.4,
         "mrays_per_j_gpu": 37.69,
         "samples_used": 130
@@ -122,7 +122,7 @@
       "mrays_per_j_gpu": 33.96
     },
     "range": {
-      "gpu_j": [225.4, 269.9],
+      "gpu_j": [225.3, 269.9],
       "mrays_per_j_gpu": [31.47, 37.69]
     },
     "sample_interval_ms": 200,
