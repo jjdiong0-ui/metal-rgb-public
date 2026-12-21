@@ -16,9 +16,9 @@
 
 <sub>Downscaled from the 61,440 × 34,560 master. The full-resolution PNG is a release asset, not a repository file.</sub>
 
-[![Play the p3 64K zoom demo (36 s, 1080p60, silent)](previews/p3_64k_demo_poster.jpg)](previews/p3_64k_demo_1080p60.mp4)
+[![64K zoom demo — inline GIF (36 s); click for the 1080p60 MP4](previews/p3_64k_demo.gif)](previews/p3_64k_demo_1080p60.mp4)
 
-<sub>36 s silent zoom/pan demo of the 64K still, 1080p60 H.264. It is a viewer demo of the rendered image, not a real-time render capture.</sub>
+<sub>36 s silent zoom/pan demo of the 64K still: inline GIF preview above (plays in the README); click it to open the 1080p60 H.264 MP4 (43.6 MB). Raw 472 MB screen recording: <a href="https://github.com/jjdiong0-ui/metal-rgb-public/releases/tag/raw-demo-20261221">raw-demo-20261221 release</a>. It is a viewer demo of the rendered image, not a real-time render capture.</sub>
 
 ---
 
